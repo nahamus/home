@@ -3,8 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
-<meta name="referrer" content="no-referrer">
+<!-- Firebase Auth (Google sign-in popup) needs apis.google.com scripts and the project's auth frame;
+     the project list comes from Firestore. Nothing else leaves the page. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://apis.google.com; style-src 'self'; img-src 'self'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://firestore.googleapis.com; frame-src https://nahamus-home.firebaseapp.com; base-uri 'none'; form-action 'none'">
+<!-- Origin only (Firebase checks where sign-in requests come from); never the full URL -->
+<meta name="referrer" content="strict-origin">
+<meta name="robots" content="noindex">
 <meta name="theme-color" content="#060814">
 <meta name="description" content="nahamus">
 <title>nahamus</title>
@@ -15,9 +19,85 @@
   <!-- Night sky: aurora glow (CSS) behind the stars and orbits (canvas) -->
   <div class="aurora" aria-hidden="true"><span></span><span></span><span></span></div>
   <canvas id="sky" aria-hidden="true"></canvas>
-  <main>
-    <h1>nahamus</h1>
+
+  <!-- Signed out: the wordmark and a sign-in button under the orbits -->
+  <main id="landing">
+    <div class="mark">
+      <h1>nahamus</h1>
+      <button id="signIn" class="glass-btn" type="button" hidden>Sign in</button>
+      <p id="authMsg" class="auth-msg" role="status" hidden></p>
+      <button id="signOutDenied" class="link-btn" type="button" hidden>Use another account</button>
+      <button id="retryLoad" class="glass-btn small" type="button" hidden>Try again</button>
+    </div>
   </main>
+
+  <!-- Signed in: the project board (filled from Firestore by app.js) -->
+  <section id="board" hidden>
+    <header class="board-head">
+      <span class="wordmark">nahamus</span>
+      <div class="board-actions">
+        <button id="addProject" class="glass-btn small" type="button">+ Project</button>
+        <button id="signOut" class="link-btn" type="button">Sign out</button>
+      </div>
+    </header>
+    <div id="groups"></div>
+    <div id="empty" class="empty" hidden>
+      <p>No projects yet.</p>
+      <button id="importOpen" class="link-btn" type="button">Import a list</button>
+    </div>
+  </section>
+
+  <!-- Add / edit a project -->
+  <dialog id="editor" aria-labelledby="editorTitle">
+    <form id="editForm" novalidate>
+      <h2 id="editorTitle">Project</h2>
+      <label>Name <input name="name" required maxlength="80" autocomplete="off"></label>
+      <label>Site <input name="url" type="url" placeholder="https://…" maxlength="300" autocomplete="off"></label>
+      <label>Repo <input name="repo" placeholder="owner/name" maxlength="120" autocomplete="off" spellcheck="false"></label>
+      <div class="row">
+        <label>Hosting
+          <select name="hosting">
+            <option value="pages">GitHub Pages</option>
+            <option value="firebase">Firebase Hosting</option>
+            <option value="apphosting">Firebase App Hosting</option>
+            <option value="other">Other</option>
+          </select>
+        </label>
+        <label>Status
+          <select name="status">
+            <option value="active">Active</option>
+            <option value="paused">Paused</option>
+            <option value="done">Done</option>
+          </select>
+        </label>
+      </div>
+      <label class="check"><input name="archived" type="checkbox"> Repo is archived on GitHub</label>
+      <p id="editErr" class="form-err" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <button id="deleteProject" class="link-btn danger" type="button" hidden>Delete</button>
+        <span class="spacer"></span>
+        <button id="editCancel" class="link-btn" type="button">Cancel</button>
+        <button class="glass-btn small" type="submit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- One-time import of a JSON list of projects -->
+  <dialog id="importer" aria-labelledby="importTitle">
+    <form id="importForm" novalidate>
+      <h2 id="importTitle">Import projects</h2>
+      <p class="hint">Paste a JSON array of projects: name, url, repo, hosting, status, archived.</p>
+      <textarea name="json" rows="10" spellcheck="false"></textarea>
+      <p id="importErr" class="form-err" role="alert" hidden></p>
+      <div class="dialog-actions">
+        <span class="spacer"></span>
+        <button id="importCancel" class="link-btn" type="button">Cancel</button>
+        <button class="glass-btn small" type="submit">Import</button>
+      </div>
+    </form>
+  </dialog>
+
   <script src="main.js"></script>
+  <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "description": "Builds ../lib/firebase.js, the Firebase SDK served from nahamus.com itself",
+  "scripts": {
+    "build": "esbuild firebase-entry.js --bundle --format=esm --minify --legal-comments=eof --target=es2020 --outfile=../lib/firebase.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "firebase": "13.4.0"
+  }
+}

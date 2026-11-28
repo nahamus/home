@@ -1,0 +1,5 @@
+# GitHub Pages: publish only the site, not its build tools or Firebase setup
+exclude:
+  - README.md
+  - tools/
+  - firebase/
